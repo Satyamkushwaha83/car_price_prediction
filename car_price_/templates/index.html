@@ -1,0 +1,429 @@
+<!-- <!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Car Price Predictor</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 800px; margin: 2rem auto; }
+    label { display:block; margin-top: 0.6rem; }
+    input, select { padding: 8px; width: 100%; max-width: 320px; }
+    .row { display:flex; gap:1rem; flex-wrap:wrap; }
+    .col { flex:1 1 200px; }
+    button { margin-top: 1rem; padding: 10px 18px; }
+    .result { margin-top: 1rem; padding: 10px; background:#f2f2f2; border-radius:6px; }
+  </style>
+</head>
+<body>
+  <h2>Car Price Predictor</h2>
+  <form action="/predict" method="post">
+    <div class="row">
+      <div class="col">
+        <label>fueltype</label>
+        <select name="fueltype">
+          <option value="">--select--</option>
+          <option value="gas">gas</option>
+          <option value="diesel">diesel</option>
+        </select>
+
+        <label>aspiration</label>
+        <select name="aspiration">
+          <option value="">--select--</option>
+          <option value="std">std</option>
+          <option value="turbo">turbo</option>
+        </select>
+
+        <label>doornumber</label>
+        <select name="doornumber">
+          <option value="">--select--</option>
+          <option value="two">two</option>
+          <option value="four">four</option>
+        </select>
+
+        <label>carbody</label>
+        <select name="carbody">
+          <option value="">--select--</option>
+          <option value="sedan">sedan</option>
+          <option value="hatchback">hatchback</option>
+          <option value="wagon">wagon</option>
+          <option value="hardtop">hardtop</option>
+          <option value="convertible">convertible</option>
+        </select>
+
+        <label>drivewheel</label>
+        <select name="drivewheel">
+          <option value="">--select--</option>
+          <option value="fwd">fwd</option>
+          <option value="rwd">rwd</option>
+          <option value="4wd">4wd</option>
+        </select>
+      </div>
+
+      <div class="col">
+        <label>enginelocation</label>
+        <select name="enginelocation">
+          <option value="">--select--</option>
+          <option value="front">front</option>
+          <option value="rear">rear</option>
+        </select>
+
+        <label>enginetype</label>
+        <input name="enginetype" placeholder="eg. ohc, dohcv, ohcf" />
+
+        <label>cylindernumber</label>
+        <select name="cylindernumber">
+          <option value="">--select--</option>
+          <option value="four">four</option>
+          <option value="six">six</option>
+          <option value="two">two</option>
+          <option value="three">three</option>
+          <option value="five">five</option>
+          <option value="eight">eight</option>
+        </select>
+
+        <label>fuelsystem</label>
+        <input name="fuelsystem" placeholder="eg. mpfi, 2bbl" />
+      </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+      <div class="col">
+        <label>wheelbase</label>
+        <input name="wheelbase" placeholder="numeric" />
+        <label>carlength</label>
+        <input name="carlength" placeholder="numeric" />
+        <label>carwidth</label>
+        <input name="carwidth" placeholder="numeric" />
+      </div>
+      <div class="col">
+        <label>curbweight</label>
+        <input name="curbweight" placeholder="numeric" />
+        <label>enginesize</label>
+        <input name="enginesize" placeholder="numeric" />
+        <label>boreratio</label>
+        <input name="boreratio" placeholder="numeric (float)" />
+      </div>
+      <div class="col">
+        <label>horsepower</label>
+        <input name="horsepower" placeholder="numeric" />
+        <label>citympg</label>
+        <input name="citympg" placeholder="numeric" />
+        <label>highwaympg</label>
+        <input name="highwaympg" placeholder="numeric" />
+      </div>
+    </div>
+
+    <button type="submit">Predict Price</button>
+  </form>
+
+  {% if prediction_text %}
+  <div class="result">
+    <strong>{{ prediction_text }}</strong>
+    <div style="margin-top:8px;">
+      <pre>{{ input }}</pre>
+    </div>
+  </div>
+  {% endif %}
+</body>
+</html> -->
+
+
+
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Car Price Predictor</title>
+  <style>
+    :root{
+      --card-bg: linear-gradient(180deg,#a4d9ff,#fbfbff);
+      --accent: #4b58ff;
+      --muted: #6b7280;
+      --glass: rgba(255,255,255,0.7);
+    }
+    body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; max-width: 980px; margin: 2rem auto; color:#111; background: linear-gradient(180deg,#8dbee5 0%, #b6b7c2 100%); padding:20px; }
+    h2 { margin-bottom:10px; color:#0b1220; }
+    form { background: white; border-radius:12px; padding:16px 18px; box-shadow: 0 12px 40px rgba(15, 23, 42, 0.06); }
+    .row { display:flex; gap:1rem; flex-wrap:wrap; }
+    .col { flex:1 1 240px; min-width:220px; }
+    label { display:block; font-weight:600; margin-bottom:6px; color:#0b1220; }
+    input, select { padding:10px 12px; width:100%; border-radius:10px; border:1px solid #d8b8d5; background: #fff; font-size:14px; outline:none; transition: box-shadow .15s ease, border-color .15s ease; }
+    input:focus, select:focus { box-shadow: 0 6px 20px rgba(75,88,255,0.12); border-color: rgba(75,88,255,0.35); }
+
+    /* Numeric card with info button */
+    .num-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap:12px; margin-top:12px; }
+    .num-card { background: var(--card-bg); border-radius:12px; padding:12px; position:relative; overflow:visible; border:1px solid rgba(12,18,36,0.04); transition: transform .18s ease, box-shadow .18s ease; }
+    .num-card:hover { transform: translateY(-6px); box-shadow: 0 18px 50px rgba(13,18,48,0.08); }
+    .num-meta { display:flex; align-items:center; gap:8px; margin-top:8px; color:var(--muted); font-size:13px; }
+    .info-btn { position:absolute; right:12px; top:12px; width:34px; height:34px; border-radius:8px; border:none; background:var(--accent); color:#fff; cursor:pointer; font-weight:700; display:grid; place-items:center; box-shadow: 0 6px 18px rgba(75,88,255,0.12); transition: transform .12s ease; }
+    .info-btn:active { transform: scale(.98); }
+
+    /* Animated panel */
+    .info-panel { margin-top:10px; background:#0f1724; color:#fff; border-radius:10px; padding:12px; font-size:13px; line-height:1.4;
+                  max-height:0; overflow:hidden; transition: max-height .28s cubic-bezier(.2,.9,.2,1), opacity .22s ease; opacity:0; }
+    .info-panel.open { max-height:220px; opacity:1; }
+
+    .range { font-weight:700; color:#fff; background: rgba(255,255,255,0.06); padding:4px 8px; border-radius:6px; font-size:12px; margin-left:auto; }
+
+    /* small helpful text */
+    .hint { font-size:12px; color:#475569; margin-top:6px; }
+
+    /* action buttons */
+    .actions { margin-top:14px; display:flex; gap:8px; }
+    .btn { padding:10px 14px; border-radius:10px; border:none; cursor:pointer; background:var(--accent); color:#fff; font-weight:700; }
+    .btn.alt { background:#eef2ff; color:#122; font-weight:600; }
+
+    /* result styling */
+    .result { margin-top:16px; padding:12px; background:#f8fafc; border-radius:10px; border:1px solid #eef2ff; color:#04204a; font-weight:700; }
+
+    /* responsive */
+    @media (max-width:720px){
+      body{ padding:12px; }
+      .info-btn{ right:8px; top:8px; width:30px; height:30px; }
+    }
+  </style>
+</head>
+<body>
+  <h2>Car Price Predictor</h2>
+
+  <form action="/predict" method="post">
+    <!-- keep categorical section as you had (unchanged) -->
+    <div class="row" style="margin-bottom:14px;">
+      <div class="col">
+        <label>fueltype</label>
+        <select name="fueltype">
+          <option value="">--select--</option>
+          <option value="gas">gas</option>
+          <option value="diesel">diesel</option>
+        </select>
+
+        <label style="margin-top:10px;">aspiration</label>
+        <select name="aspiration">
+          <option value="">--select--</option>
+          <option value="std">std</option>
+          <option value="turbo">turbo</option>
+        </select>
+
+        <label style="margin-top:10px;">doornumber</label>
+        <select name="doornumber">
+          <option value="">--select--</option>
+          <option value="two">two</option>
+          <option value="four">four</option>
+        </select>
+
+        <label style="margin-top:10px;">carbody</label>
+        <select name="carbody">
+          <option value="">--select--</option>
+          <option value="sedan">sedan</option>
+          <option value="hatchback">hatchback</option>
+          <option value="wagon">wagon</option>
+          <option value="hardtop">hardtop</option>
+          <option value="convertible">convertible</option>
+        </select>
+
+        <label style="margin-top:10px;">drivewheel</label>
+        <select name="drivewheel">
+          <option value="">--select--</option>
+          <option value="fwd">fwd</option>
+          <option value="rwd">rwd</option>
+          <option value="4wd">4wd</option>
+        </select>
+      </div>
+
+      <div class="col">
+        <label>enginelocation</label>
+        <select name="enginelocation">
+          <option value="">--select--</option>
+          <option value="front">front</option>
+          <option value="rear">rear</option>
+        </select>
+
+        <label style="margin-top:10px;">enginetype</label>
+        <input name="enginetype" placeholder="eg. ohc, dohcv, ohcf" />
+
+        <label style="margin-top:10px;">cylindernumber</label>
+        <select name="cylindernumber">
+          <option value="">--select--</option>
+          <option value="four">four</option>
+          <option value="six">six</option>
+          <option value="two">two</option>
+          <option value="three">three</option>
+          <option value="five">five</option>
+          <option value="eight">eight</option>
+        </select>
+
+        <label style="margin-top:10px;">fuelsystem</label>
+        <input name="fuelsystem" placeholder="eg. mpfi, 2bbl" />
+      </div>
+    </div>
+
+    <hr style="border:none; height:1px; background:linear-gradient(90deg, transparent, #eef2ff, transparent); margin:14px 0;" />
+
+    <!-- NUMERIC INPUTS WITH INFO -->
+    <div class="num-grid">
+      <!-- Wheelbase -->
+      <div class="num-card">
+        <label>Wheelbase
+          <button type="button" class="info-btn" onclick="toggleInfo('info-wheelbase')" aria-expanded="false" aria-controls="info-wheelbase">i</button>
+        </label>
+        <input type="number" name="wheelbase" min="80" max="120" step="0.1" value="98" placeholder="80 - 120" />
+        <div class="num-meta"><div style="color:#6b7280">Distance between front and rear axles.</div><div class="range">80–120</div></div>
+        <div id="info-wheelbase" class="info-panel" role="region" aria-hidden="true">
+          <strong>Wheelbase</strong> — distance between the front and rear axles. Larger wheelbase makes the ride more stable and comfortable. Typical values: <em>80–120</em>. Use ~98 as a common default.
+        </div>
+      </div>
+
+      <!-- Car Length -->
+      <div class="num-card">
+        <label>Car Length
+          <button type="button" class="info-btn" onclick="toggleInfo('info-length')" aria-expanded="false" aria-controls="info-length">i</button>
+        </label>
+        <input type="number" name="carlength" min="140" max="200" step="0.1" value="165" placeholder="140 - 200" />
+        <div class="num-meta"><div style="color:#6b7280">Bumper-to-bumper length of the car.</div><div class="range">140–200</div></div>
+        <div id="info-length" class="info-panel" role="region" aria-hidden="true">
+          <strong>Car Length</strong> — the total bumper-to-bumper length. Longer cars usually offer more cabin and boot space. Typical: <em>140–200</em>. Default: 165.
+        </div>
+      </div>
+
+      <!-- Car Width -->
+      <div class="num-card">
+        <label>Car Width
+          <button type="button" class="info-btn" onclick="toggleInfo('info-width')" aria-expanded="false" aria-controls="info-width">i</button>
+        </label>
+        <input type="number" name="carwidth" min="60" max="72" step="0.1" value="65" placeholder="60 - 72" />
+        <div class="num-meta"><div style="color:#6b7280">Side-to-side width of the car.</div><div class="range">60–72</div></div>
+        <div id="info-width" class="info-panel" role="region" aria-hidden="true">
+          <strong>Car Width</strong> — the side-to-side dimension. Wider cars often feel more stable. Typical range: <em>60–72</em>. Default: 65.
+        </div>
+      </div>
+
+      <!-- Curb Weight -->
+      <div class="num-card">
+        <label>Curb Weight
+          <button type="button" class="info-btn" onclick="toggleInfo('info-weight')" aria-expanded="false" aria-controls="info-weight">i</button>
+        </label>
+        <input type="number" name="curbweight" min="1500" max="4000" step="1" value="2500" placeholder="1500 - 4000" />
+        <div class="num-meta"><div style="color:#6b7280">Weight of the car without passengers or cargo (lbs).</div><div class="range">1500–4000</div></div>
+        <div id="info-weight" class="info-panel" role="region" aria-hidden="true">
+          <strong>Curb Weight</strong> — the car's weight with standard equipment (no passengers or luggage). Heavier cars are often pricier. Typical: <em>1500–4000 lbs</em>. Default: 2500.
+        </div>
+      </div>
+
+      <!-- Engine Size -->
+      <div class="num-card">
+        <label>Engine Size
+          <button type="button" class="info-btn" onclick="toggleInfo('info-enginesize')" aria-expanded="false" aria-controls="info-enginesize">i</button>
+        </label>
+        <input type="number" name="enginesize" min="60" max="260" step="1" value="120" placeholder="60 - 260" />
+        <div class="num-meta"><div style="color:#6b7280">Engine capacity/size (dataset unit).</div><div class="range">60–260</div></div>
+        <div id="info-enginesize" class="info-panel" role="region" aria-hidden="true">
+          <strong>Engine Size</strong> — the engine's capacity or size (dataset-specific unit). Larger engines generally make more power and cost more. Typical: <em>60–260</em>. Default: 120.
+        </div>
+      </div>
+
+      <!-- Bore Ratio -->
+      <div class="num-card">
+        <label>Bore Ratio
+          <button type="button" class="info-btn" onclick="toggleInfo('info-bore')" aria-expanded="false" aria-controls="info-bore">i</button>
+        </label>
+        <input type="number" name="boreratio" min="2.5" max="4.0" step="0.01" value="3.2" placeholder="2.5 - 4.0" />
+        <div class="num-meta"><div style="color:#6b7280">Engine cylinder diameter/stroke ratio (float).</div><div class="range">2.5–4.0</div></div>
+        <div id="info-bore" class="info-panel" role="region" aria-hidden="true">
+          <strong>Bore Ratio</strong> — a technical engine measure (diameter vs stroke). It's a float value; typical values are around <em>2.5–4.0</em>. Default: 3.2.
+        </div>
+      </div>
+
+      <!-- Horsepower -->
+      <div class="num-card">
+        <label>Horsepower
+          <button type="button" class="info-btn" onclick="toggleInfo('info-hp')" aria-expanded="false" aria-controls="info-hp">i</button>
+        </label>
+        <input type="number" name="horsepower" min="50" max="300" step="1" value="100" placeholder="50 - 300" />
+        <div class="num-meta"><div style="color:#6b7280">Engine power in hp.</div><div class="range">50–300</div></div>
+        <div id="info-hp" class="info-panel" role="region" aria-hidden="true">
+          <strong>Horsepower</strong> — engine power measured in hp. More horsepower means better acceleration and usually a higher price. Typical: <em>50–300 hp</em>. Default: 100.
+        </div>
+      </div>
+
+      <!-- City MPG -->
+      <div class="num-card">
+        <label>City MPG
+          <button type="button" class="info-btn" onclick="toggleInfo('info-city')" aria-expanded="false" aria-controls="info-city">i</button>
+        </label>
+        <input type="number" name="citympg" min="12" max="40" step="1" value="25" placeholder="12 - 40" />
+        <div class="num-meta"><div style="color:#6b7280">Fuel efficiency in city driving (mpg).</div><div class="range">12–40</div></div>
+        <div id="info-city" class="info-panel" role="region" aria-hidden="true">
+          <strong>City MPG</strong> — how many miles the car travels per gallon of fuel in city conditions. Higher is better for running costs. Typical: <em>12–40 mpg</em>. Default: 25.
+        </div>
+      </div>
+
+      <!-- Highway MPG -->
+      <div class="num-card">
+        <label>Highway MPG
+          <button type="button" class="info-btn" onclick="toggleInfo('info-high')" aria-expanded="false" aria-controls="info-high">i</button>
+        </label>
+        <input type="number" name="highwaympg" min="15" max="50" step="1" value="30" placeholder="15 - 50" />
+        <div class="num-meta"><div style="color:#6b7280">Fuel efficiency on highways (mpg).</div><div class="range">15–50</div></div>
+        <div id="info-high" class="info-panel" role="region" aria-hidden="true">
+          <strong>Highway MPG</strong> — fuel efficiency when driving on highways. Usually higher than city MPG. Typical: <em>15–50 mpg</em>. Default: 30.
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn" onclick="fillTypical()">Fill typical values</button>
+      <button type="button" class="btn alt" onclick="fillRandom()">Random sample</button>
+      <button type="submit" class="btn" style="margin-left:auto;">Predict Price</button>
+    </div>
+
+    {% if prediction_text %}
+    <div class="result">
+      <strong>{{ prediction_text }}</strong>
+      <div style="margin-top:8px;">
+        <pre>{{ input }}</pre>
+      </div>
+    </div>
+    {% endif %}
+
+  </form>
+
+  <script>
+    function toggleInfo(id){
+      const el = document.getElementById(id);
+      const isOpen = el.classList.contains('open');
+      // close any open panels (optional)
+      document.querySelectorAll('.info-panel.open').forEach(p => {
+        if(p.id !== id) { p.classList.remove('open'); p.setAttribute('aria-hidden','true'); }
+      });
+      if(isOpen){ el.classList.remove('open'); el.setAttribute('aria-hidden','true'); }
+      else { el.classList.add('open'); el.setAttribute('aria-hidden','false'); }
+    }
+
+    function fillTypical(){
+      const defaults = {
+        wheelbase: 98, carlength:165, carwidth:65, curbweight:2500,
+        enginesize:120, boreratio:3.2, horsepower:100, citympg:25, highwaympg:30
+      };
+      Object.keys(defaults).forEach(k => {
+        const el = document.getElementsByName(k)[0];
+        if(el) el.value = defaults[k];
+      });
+    }
+
+    function fillRandom(){
+      function rnd(min,max,dec=0){ return (Math.random()*(max-min)+min).toFixed(dec); }
+      document.getElementsByName('wheelbase')[0].value = rnd(80,120,1);
+      document.getElementsByName('carlength')[0].value = rnd(140,200,1);
+      document.getElementsByName('carwidth')[0].value = rnd(60,72,1);
+      document.getElementsByName('curbweight')[0].value = rnd(1500,4000,0);
+      document.getElementsByName('enginesize')[0].value = rnd(60,260,0);
+      document.getElementsByName('boreratio')[0].value = rnd(2.5,4,2);
+      document.getElementsByName('horsepower')[0].value = rnd(50,300,0);
+      document.getElementsByName('citympg')[0].value = rnd(12,40,0);
+      document.getElementsByName('highwaympg')[0].value = rnd(15,50,0);
+    }
+  </script>
+</body>
+</html>
